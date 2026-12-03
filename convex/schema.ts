@@ -52,6 +52,7 @@ export default defineSchema({
     nombre: v.string(),
     localidad: v.string(),
     numero: v.string(),
+    banderas: v.optional(v.array(v.string())),
   }),
   students: defineTable({
     dni: v.string(),

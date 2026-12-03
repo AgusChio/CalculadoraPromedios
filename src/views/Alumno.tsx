@@ -3,12 +3,14 @@ import { useState, type FormEvent } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import {
+  divisionVisible,
   etiquetaAnio,
   fmtNota,
   notaUsada,
   origenNota,
   type Materia,
 } from "../lib/promedio.ts";
+import { Icono } from "../components/Icono.tsx";
 import { mensajeError } from "../lib/texto.ts";
 import { FormularioAnio } from "./FormularioAnio.tsx";
 
@@ -62,7 +64,6 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
   const [manual, setManual] = useState(false);
   const [editando, setEditando] = useState<string | null>(null);
   const [division, setDivision] = useState("");
-  const [turno, setTurno] = useState("");
   const [faltas, setFaltas] = useState("0");
   const [materias, setMaterias] = useState<MateriaTexto[]>([]);
 
@@ -71,7 +72,7 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
     return (
       <section className="tarjeta">
         <h1>Ese alumno no está</h1>
-        <button className="boton-suave" type="button" onClick={volver}>Volver</button>
+        <button className="boton-suave" type="button" onClick={volver}><Icono nombre="volver" /> Volver</button>
       </section>
     );
   }
@@ -108,13 +109,11 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
   function empezarEdicion(fila: {
     id: string;
     division: string;
-    turno: string;
     inasistencias: number;
     materias: Materia[];
   }) {
     setEditando(fila.id);
-    setDivision(fila.division);
-    setTurno(fila.turno);
+    setDivision(divisionVisible(fila.division));
     setFaltas(String(fila.inasistencias).replace(".", ","));
     setMaterias(
       fila.materias.map((materia) => ({
@@ -157,7 +156,7 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
       await guardarAnio({
         id: editando as Id<"trayectorias">,
         division,
-        turno,
+        turno: "",
         inasistencias,
         materias: materias.map(aMateria),
       });
@@ -171,7 +170,7 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
     <>
       <header className="cabeza">
         <div>
-          <button className="boton-suave" type="button" onClick={volver}>Volver</button>
+          <button className="boton-suave" type="button" onClick={volver}><Icono nombre="volver" /> Volver</button>
           <h1>{alumno.nombre}</h1>
           <p className="nota">
             Promoción {alumno.promocion}
@@ -219,7 +218,7 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
           </label>
         </div>
         <div className="acciones">
-          <button className="boton" type="submit">Guardar ficha</button>
+          <button className="boton" type="submit"><Icono nombre="guardar" /> Guardar ficha</button>
           <button
             className="boton-peligro"
             type="button"
@@ -228,6 +227,7 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
               void borrar({ id: alumno.id }).then(volver).catch((causa: unknown) => setError(mensajeError(causa)));
             }}
           >
+            <Icono nombre="basura" />
             Borrar alumno
           </button>
         </div>
@@ -237,17 +237,17 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
         <article className="anio" key={fila.id}>
           <div className="fila">
             <div>
-              <h2>{etiquetaAnio(fila.anio)} {fila.division} · {fila.periodo}</h2>
+              <h2>{etiquetaAnio(fila.anio)} {divisionVisible(fila.division)} · {fila.periodo}</h2>
               <p className="nota">
-                Promedio {fmtNota(fila.promedio)} · {fmtNota(fila.inasistencias)} inasistencias · {fila.turno}
+                Promedio {fmtNota(fila.promedio)} · {fmtNota(fila.inasistencias)} inasistencias
                 {fila.promovido == null ? "" : fila.promovido ? ` · promovido a ${fila.promovidoA || "el año siguiente"}` : " · no promovido"}
               </p>
             </div>
             <div className="acciones">
               {editando === fila.id ? (
-                <button className="boton" type="button" onClick={() => void guardarEdicion()}>Guardar año</button>
+                <button className="boton" type="button" onClick={() => void guardarEdicion()}><Icono nombre="guardar" /> Guardar año</button>
               ) : (
-                <button className="boton-suave" type="button" onClick={() => empezarEdicion(fila)}>Corregir notas</button>
+                <button className="boton-suave" type="button" onClick={() => empezarEdicion(fila)}><Icono nombre="lapiz" /> Corregir notas</button>
               )}
               <button
                 className="boton-peligro"
@@ -259,6 +259,7 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
                   }).catch((causa: unknown) => setError(mensajeError(causa)));
                 }}
               >
+                <Icono nombre="basura" />
                 Borrar año
               </button>
             </div>
@@ -268,10 +269,6 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
               <label>
                 División
                 <input value={division} onChange={(evento) => setDivision(evento.target.value)} />
-              </label>
-              <label>
-                Turno
-                <input value={turno} onChange={(evento) => setTurno(evento.target.value)} />
               </label>
               <label>
                 Inasistencias
@@ -345,6 +342,7 @@ export function Alumno({ id, volver }: { id: string; volver: () => void }) {
         <div className="fila">
           <h2>Agregar otro año</h2>
           <button className="boton-suave" type="button" onClick={() => setManual((valor) => !valor)}>
+            <Icono nombre={manual ? "cerrar" : "mas"} />
             {manual ? "Ocultar" : "Cargar año"}
           </button>
         </div>

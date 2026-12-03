@@ -285,8 +285,8 @@ export function parseBoletinItems(
 
   const anioTexto = valorHasta(items, /^AÑO:/i);
   const anio = numeroAnio(anioTexto);
-  const division = titulo(valorHasta(items, /^DIVISI[ÓO]N:/i));
-  const turno = titulo(valorHasta(items, /^TURNO:/i));
+  const division = titulo(valorHasta(items, /^DIVISI[ÓO]N:/i)).replace(/\s+[MT]$/i, "").trim();
+  const turno = "";
   const periodoTexto = valorHasta(items, /^PER[IÍ]ODO/i);
   const periodoMatch = periodoTexto.match(/20\d{2}/);
   const periodo = periodoMatch ? Number(periodoMatch[0]) : null;

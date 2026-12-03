@@ -30,6 +30,7 @@ body {
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
+h2:has(.icono) { display: flex; align-items: center; gap: 8px; }
 h1, h2, .numero, .marca strong {
   font-family: Fraunces, Georgia, serif;
   font-weight: 650;
@@ -80,12 +81,24 @@ input:focus, select:focus { border-color: var(--green-2); box-shadow: 0 0 0 4px 
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   border: 0;
   border-radius: 999px;
   padding: 12px 18px;
   background: var(--green);
   color: #f6f1e7;
 }
+.icono { flex: none; display: block; }
+.campo-icono { position: relative; display: block; }
+.campo-icono > .icono {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.campo-icono input { padding-left: 38px; }
 .boton:disabled { opacity: 0.6; cursor: wait; }
 .boton-suave { background: transparent; color: var(--green); border: 1px solid var(--line); }
 .boton-peligro { background: transparent; color: var(--danger); border: 1px solid #efc7c2; }
@@ -96,6 +109,15 @@ input:focus, select:focus { border-color: var(--green-2); box-shadow: 0 0 0 4px 
   padding: 10px 12px;
 }
 .nota { color: var(--muted); line-height: 1.5; }
+.aviso-cohorte {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--gold-soft);
+  color: var(--ink);
+  line-height: 1.5;
+}
 
 .shell {
   min-height: 100vh;
@@ -118,6 +140,9 @@ input:focus, select:focus { border-color: var(--green-2); box-shadow: 0 0 0 4px 
 .marca strong { display: block; font-size: 18px; line-height: 1.1; }
 nav { display: grid; gap: 6px; }
 nav button, .salir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: left;
   border: 0;
   background: transparent;
@@ -207,6 +232,7 @@ tbody tr:hover { background: #fff6ea; }
   justify-items: start;
 }
 .zona.encima { border-color: var(--gold); background: #fff8ea; }
+.zona .icono { color: var(--gold); }
 .resumen-import { display: flex; gap: 18px; flex-wrap: wrap; }
 .lista-errores { display: grid; gap: 6px; color: var(--danger); }
 
@@ -220,6 +246,35 @@ tbody tr:hover { background: #fff6ea; }
 .formula { color: var(--muted); line-height: 1.55; }
 .formula summary { cursor: pointer; color: var(--ink); font-weight: 600; }
 
+.editor-banderas { display: grid; gap: 10px; }
+.editor-banderas ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.linea-bandera { display: flex; gap: 8px; align-items: center; }
+.linea-bandera input { flex: 1; }
+.icono-boton { padding: 8px 12px; min-width: 42px; }
+.banderas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.bandera {
+  background: var(--card);
+  border: 1px solid rgba(227, 215, 198, 0.7);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+.bandera h3 { display: flex; align-items: center; gap: 8px; font-size: 22px; }
+.lugar { display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; background: #f7f1e6; }
+.lugar.destacado { background: var(--gold-soft); }
+.nombre-plano {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 20px;
+  font-weight: 650;
+}
+.nombre-plano:hover { color: var(--green-2); }
+
 @media (max-width: 900px) {
   .ingreso, .shell { grid-template-columns: 1fr; }
   .lado { position: static; height: auto; }
@@ -228,11 +283,13 @@ tbody tr:hover { background: #fff6ea; }
   .podio .primero, .podio .segundo, .podio .tercero { order: initial; }
   .contenido { padding: 20px 16px 48px; }
   .cabeza h1, .ingreso-form h1 { font-size: 34px; }
+  .linea-bandera { flex-wrap: wrap; }
+  .linea-bandera input { flex: 1 1 100%; }
 }
 
 @media print {
-  .lado, .filtros, .acciones, .boton, .boton-suave, .boton-peligro { display: none !important; }
+  .lado, .filtros, .acciones, .boton, .boton-suave, .boton-peligro, .no-imprimir { display: none !important; }
   .shell { display: block; }
   body { background: white; }
-  .tarjeta, .tabla-caja, .podio article { box-shadow: none; }
+  .tarjeta, .tabla-caja, .podio article, .bandera { box-shadow: none; }
 }

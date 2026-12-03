@@ -2,8 +2,10 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { useQuery, useConvexAuth } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
+import { Icono, type NombreIcono } from "./components/Icono.tsx";
 import { Alumno } from "./views/Alumno.tsx";
 import { Alumnos } from "./views/Alumnos.tsx";
+import { Banderas } from "./views/Banderas.tsx";
 import { Cuenta } from "./views/Cuenta.tsx";
 import { Importar } from "./views/Importar.tsx";
 import { Ingreso } from "./views/Ingreso.tsx";
@@ -11,16 +13,22 @@ import { Ranking } from "./views/Ranking.tsx";
 
 export type Vista =
   | { nombre: "ranking" }
+  | { nombre: "banderas" }
   | { nombre: "alumnos" }
   | { nombre: "alumno"; id: string }
   | { nombre: "importar" }
   | { nombre: "cuenta" };
 
-const ITEMS: { nombre: "ranking" | "alumnos" | "importar" | "cuenta"; titulo: string }[] = [
-  { nombre: "ranking", titulo: "Abanderados" },
-  { nombre: "alumnos", titulo: "Alumnos" },
-  { nombre: "importar", titulo: "Cargar boletines" },
-  { nombre: "cuenta", titulo: "Cuenta" },
+const ITEMS: {
+  nombre: "ranking" | "banderas" | "alumnos" | "importar" | "cuenta";
+  titulo: string;
+  icono: NombreIcono;
+}[] = [
+  { nombre: "ranking", titulo: "Abanderados", icono: "medalla" },
+  { nombre: "banderas", titulo: "Banderas", icono: "bandera" },
+  { nombre: "alumnos", titulo: "Alumnos", icono: "personas" },
+  { nombre: "importar", titulo: "Cargar boletines", icono: "subir" },
+  { nombre: "cuenta", titulo: "Cuenta", icono: "usuario" },
 ];
 
 export default function App() {
@@ -64,6 +72,7 @@ function Shell({
               aria-current={vista.nombre === item.nombre ? "page" : undefined}
               onClick={() => setVista({ nombre: item.nombre })}
             >
+              <Icono nombre={item.icono} />
               {item.titulo}
             </button>
           ))}
@@ -71,12 +80,14 @@ function Shell({
         <div className="lado-pie">
           <small>{usuario?.username ? `Sesión de ${usuario.username}` : "Sesión activa"}</small>
           <button className="salir" type="button" onClick={() => void signOut()}>
+            <Icono nombre="salir" />
             Salir
           </button>
         </div>
       </aside>
       <main className="contenido">
         {vista.nombre === "ranking" && <Ranking irAlumno={irAlumno} />}
+        {vista.nombre === "banderas" && <Banderas />}
         {vista.nombre === "alumnos" && <Alumnos irAlumno={irAlumno} />}
         {vista.nombre === "alumno" && (
           <Alumno

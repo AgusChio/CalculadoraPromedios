@@ -1,7 +1,14 @@
 import { useQuery } from "convex/react";
 import { useMemo, useState } from "react";
 import { api } from "../../convex/_generated/api";
-import { compararMerito, fmtCurso, fmtNota } from "../lib/promedio.ts";
+import { Icono } from "../components/Icono.tsx";
+import {
+  avisoDePromocion,
+  compararMerito,
+  etiquetaPromocion,
+  fmtCurso,
+  fmtNota,
+} from "../lib/promedio.ts";
 
 export function Alumnos({ irAlumno }: { irAlumno: (id: string) => void }) {
   const alumnos = useQuery(api.grades.listar);
@@ -16,6 +23,8 @@ export function Alumnos({ irAlumno }: { irAlumno: (id: string) => void }) {
   }, [alumnos]);
 
   if (alumnos === undefined) return <p className="nota">Cargando alumnos…</p>;
+
+  const aviso = avisoDePromocion(alumnos, promocion === "todas" ? "todas" : Number(promocion));
 
   const busqueda = texto.trim().toLocaleLowerCase("es");
   const lista = alumnos
@@ -34,16 +43,19 @@ export function Alumnos({ irAlumno }: { irAlumno: (id: string) => void }) {
       <header className="cabeza">
         <div>
           <h1>Alumnos</h1>
-          <p className="nota">{lista.length} en esta vista. El mismo DNI junta todos los años.</p>
+          <p className="nota">{lista.length} alumnos. El mismo DNI junta todos los años.</p>
         </div>
         <div className="filtros">
           <label>
             Buscar
-            <input
-              value={texto}
-              onChange={(evento) => setTexto(evento.target.value)}
-              placeholder="Nombre o DNI"
-            />
+            <span className="campo-icono">
+              <Icono nombre="buscar" />
+              <input
+                value={texto}
+                onChange={(evento) => setTexto(evento.target.value)}
+                placeholder="Nombre o DNI"
+              />
+            </span>
           </label>
           <label>
             Promoción
@@ -51,7 +63,7 @@ export function Alumnos({ irAlumno }: { irAlumno: (id: string) => void }) {
               <option value="todas">Todas</option>
               {promociones.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {etiquetaPromocion(alumnos, item)}
                 </option>
               ))}
             </select>
@@ -77,6 +89,7 @@ export function Alumnos({ irAlumno }: { irAlumno: (id: string) => void }) {
           </label>
         </div>
       </header>
+      {aviso ? <p className="aviso-cohorte">{aviso}</p> : null}
       {lista.length === 0 ? (
         <section className="tarjeta">
           <h2>No hay alumnos para mostrar</h2>
@@ -103,7 +116,7 @@ export function Alumnos({ irAlumno }: { irAlumno: (id: string) => void }) {
                     {alumno.nombre}
                     <div className="nota">DNI {alumno.dni}</div>
                   </td>
-                  <td>{fmtCurso(alumno.anioActual, alumno.divisionActual, alumno.turnoActual)}</td>
+                  <td>{fmtCurso(alumno.anioActual, alumno.divisionActual)}</td>
                   <td>{alumno.promocion}</td>
                   <td>{fmtNota(alumno.promedioGeneral)}</td>
                   <td>{fmtNota(alumno.sumaPromedios)}</td>

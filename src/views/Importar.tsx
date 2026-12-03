@@ -1,6 +1,7 @@
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
+import { Icono } from "../components/Icono.tsx";
 import type { BoletinLeido, ResultadoPagina } from "../lib/boletin.ts";
 import { leerPdf } from "../lib/pdf.ts";
 import { fmtNota } from "../lib/promedio.ts";
@@ -101,9 +102,11 @@ export function Importar() {
           if (evento.dataTransfer.files.length > 0) void leerArchivos(evento.dataTransfer.files);
         }}
       >
+        <Icono nombre="subir" tamano={32} />
         <strong>Soltá los PDF acá</strong>
         <p className="nota">Podés subir varios cursos juntos, por ejemplo 1° 1ra y 4° 3ra.</p>
         <label className="boton">
+          <Icono nombre="subir" />
           Elegir PDF
           <input
             type="file"
@@ -131,9 +134,11 @@ export function Importar() {
           </div>
           <div className="acciones">
             <button className="boton" type="button" disabled={ocupado || validos.length === 0} onClick={() => void guardar()}>
+              <Icono nombre="guardar" />
               Guardar en la base
             </button>
             <button className="boton-suave" type="button" onClick={() => setPaginas([])}>
+              <Icono nombre="cerrar" />
               Descartar
             </button>
           </div>
@@ -184,6 +189,7 @@ export function Importar() {
         <div className="fila">
           <h2>Cargar un año a mano</h2>
           <button className="boton-suave" type="button" onClick={() => setManual((valor) => !valor)}>
+            <Icono nombre={manual ? "cerrar" : "lapiz"} />
             {manual ? "Ocultar" : "Abrir formulario"}
           </button>
         </div>

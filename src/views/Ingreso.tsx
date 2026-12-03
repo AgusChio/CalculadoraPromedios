@@ -3,6 +3,7 @@ import { useSignInWithUsernamePassword, useSignUpWithUsernamePassword } from "@c
 import { useQuery } from "convex/react";
 import { useState, type FormEvent } from "react";
 import { api } from "../../convex/_generated/api";
+import { Icono } from "../components/Icono.tsx";
 import { mensajeAuth } from "../lib/texto.ts";
 
 export function Ingreso() {
@@ -48,6 +49,8 @@ export function Ingreso() {
         <form className="formulario" onSubmit={(evento) => void enviar(evento)}>
           <label>
             Usuario
+            <span className="campo-icono">
+            <Icono nombre="usuario" />
             <input
               id="username"
               name="username"
@@ -57,9 +60,12 @@ export function Ingreso() {
               required
               disabled={ocupado || necesitaCuenta === undefined}
             />
+            </span>
           </label>
           <label>
             Contraseña
+            <span className="campo-icono">
+            <Icono nombre="candado" />
             <input
               id="password"
               name="password"
@@ -71,12 +77,14 @@ export function Ingreso() {
               required
               disabled={ocupado || necesitaCuenta === undefined}
             />
+            </span>
           </label>
           {alta && (
             <p className="nota">Mínimo {DEFAULT_MIN_PASSWORD_LENGTH} caracteres, y que no sea una contraseña muy usada.</p>
           )}
           {error && <p className="alerta" role="alert">{error}</p>}
           <button className="boton" type="submit" disabled={ocupado || necesitaCuenta === undefined}>
+            <Icono nombre={alta ? "usuario" : "entrar"} />
             {ocupado ? "Esperá…" : alta ? "Crear cuenta y entrar" : "Entrar"}
           </button>
         </form>

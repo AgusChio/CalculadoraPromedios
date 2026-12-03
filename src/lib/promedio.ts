@@ -124,12 +124,30 @@ export function compararMerito(
   return a.nombre.localeCompare(b.nombre, "es");
 }
 
-export function distincion(puesto: number, oficial: boolean): string {
-  if (!oficial) return "";
-  if (puesto === 1) return "Abanderado/a";
-  if (puesto === 2) return "Primera escolta";
-  if (puesto === 3) return "Segunda escolta";
-  return "";
+export const ROLES_BANDERA = ["Abanderado/a", "Primera escolta", "Segunda escolta"] as const;
+
+export const BANDERAS_COLEGIO = [
+  "Bandera Argentina",
+  "Bandera de Salta",
+  "Bandera del colegio",
+];
+
+export const BANDERAS_IGLESIA = [
+  "Bandera Argentina",
+  "Bandera de Salta",
+  "Bandera de la iglesia",
+];
+
+export function rolDeBandera(indice: number, cantidad: number): string {
+  const grupo = Math.floor(indice / 3);
+  if (grupo < 0 || grupo >= cantidad) return "";
+  return ROLES_BANDERA[indice % 3];
+}
+
+export function nombreBandera(indice: number, banderas: string[]): string {
+  const grupo = Math.floor(indice / 3);
+  if (grupo < 0 || grupo >= banderas.length) return "";
+  return banderas[grupo];
 }
 
 export function etiquetaAnio(anio: number): string {
@@ -144,8 +162,50 @@ export function fmtNota(valor: number | null | undefined): string {
   });
 }
 
-export function fmtCurso(anio: number, division: string, turno: string): string {
-  const partes = [`${etiquetaAnio(anio)} ${division}`.trim()];
-  if (turno) partes.push(turno);
-  return partes.join(" · ");
+export function aniosEnPromocion(
+  alumnos: { promocion: number; aniosCargados: number[] }[],
+  promocion: number,
+): number[] {
+  const anios = new Set<number>();
+  for (const alumno of alumnos) {
+    if (alumno.promocion !== promocion) continue;
+    for (const anio of alumno.aniosCargados) anios.add(anio);
+  }
+  return [...anios].sort((a, b) => a - b);
+}
+
+export function etiquetaPromocion(
+  alumnos: { promocion: number; aniosCargados: number[] }[],
+  promocion: number,
+): string {
+  const detalle = aniosEnPromocion(alumnos, promocion).map(etiquetaAnio).join(", ");
+  return detalle ? `Promoción ${promocion} · ${detalle}` : `Promoción ${promocion}`;
+}
+
+export function avisoDePromocion(
+  alumnos: { promocion: number; aniosCargados: number[] }[],
+  elegida: number | "todas",
+): string | null {
+  if (elegida === "todas") return null;
+  const aqui = aniosEnPromocion(alumnos, elegida);
+  if (aqui.length === 0) return null;
+  const deCuarto = alumnos.filter((alumno) => alumno.aniosCargados.includes(4));
+  const promosCuarto = [...new Set(deCuarto.map((alumno) => alumno.promocion))].sort((a, b) => a - b);
+  if (!aqui.includes(4) && deCuarto.length > 0) {
+    const donde = promosCuarto.map((anio) => String(anio)).join(" y ");
+    return `Los ${deCuarto.length} boletines de 4° corresponden a la promoción ${donde}. En la promoción ${elegida} están cargados ${aqui.map(etiquetaAnio).join(", ")}, y el listado marca «falta 4°». El nombre y el DNI de cada boletín de 4° pertenecen a esa otra camada.`;
+  }
+  const anteriores = [1, 2, 3].filter((anio) => !aqui.includes(anio));
+  if (aqui.includes(4) && anteriores.length > 0) {
+    return `La promoción ${elegida} tiene cargado ${aqui.map(etiquetaAnio).join(", ")}. Los boletines de ${anteriores.map(etiquetaAnio).join(", ")} de estos alumnos no están entre los PDF.`;
+  }
+  return null;
+}
+
+export function divisionVisible(division: string): string {
+  return division.replace(/\s+[MT]$/i, "").trim();
+}
+
+export function fmtCurso(anio: number, division: string): string {
+  return `${etiquetaAnio(anio)} ${divisionVisible(division)}`.trim();
 }

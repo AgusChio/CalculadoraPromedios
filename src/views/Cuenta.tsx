@@ -2,6 +2,7 @@ import { DEFAULT_MIN_PASSWORD_LENGTH } from "@convex-dev/auth/methods/username-p
 import { useMutation, useQuery } from "convex/react";
 import { useState, type FormEvent } from "react";
 import { api } from "../../convex/_generated/api";
+import { Icono } from "../components/Icono.tsx";
 import { mensajeAuth, mensajeError } from "../lib/texto.ts";
 
 export function Cuenta() {
@@ -90,7 +91,7 @@ export function Cuenta() {
       </header>
       {aviso && <p className="tarjeta">{aviso}</p>}
       <form className="tarjeta" onSubmit={(evento) => void guardarDatos(evento)}>
-        <h2>Escuela</h2>
+        <h2><Icono nombre="escuela" /> Escuela</h2>
         <div className="filtros">
           <label>
             Nombre
@@ -105,10 +106,10 @@ export function Cuenta() {
             <input value={numero} onChange={(evento) => setNumero(evento.target.value)} />
           </label>
         </div>
-        <button className="boton" type="submit">Guardar escuela</button>
+        <button className="boton" type="submit"><Icono nombre="guardar" /> Guardar escuela</button>
       </form>
       <form className="tarjeta" onSubmit={(evento) => void guardarClave(evento)}>
-        <h2>Cambiar contraseña</h2>
+        <h2><Icono nombre="candado" /> Cambiar contraseña</h2>
         <input
           id="username"
           name="username"
@@ -148,12 +149,13 @@ export function Cuenta() {
           />
           Cerrar las otras sesiones
         </label>
-        <button className="boton" type="submit" disabled={ocupado}>Cambiar contraseña</button>
+        <button className="boton" type="submit" disabled={ocupado}><Icono nombre="candado" /> Cambiar contraseña</button>
       </form>
       <section className="tarjeta">
-        <h2>Vaciar alumnos</h2>
+        <h2><Icono nombre="basura" /> Vaciar alumnos</h2>
         <p className="nota">Borra las fichas y los boletines. No borra el usuario de acceso.</p>
         <button className="boton-peligro" type="button" disabled={ocupado} onClick={() => void borrarTodo()}>
+          <Icono nombre="basura" />
           Borrar todos los alumnos
         </button>
       </section>

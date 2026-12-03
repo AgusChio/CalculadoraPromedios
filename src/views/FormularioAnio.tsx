@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "../../convex/_generated/api";
 import { materiasIniciales } from "../lib/materias.ts";
 import type { Materia } from "../lib/promedio.ts";
+import { Icono } from "../components/Icono.tsx";
 import { mensajeError } from "../lib/texto.ts";
 
 type Fila = { nombre: string; nota: string };
@@ -27,7 +28,6 @@ export function FormularioAnio({
   const [nombre, setNombre] = useState(fijo?.nombre ?? "");
   const [dni, setDni] = useState(fijo?.dni ?? "");
   const [division, setDivision] = useState("");
-  const [turno, setTurno] = useState("Mañana");
   const [periodo, setPeriodo] = useState("2026");
   const [orientacion, setOrientacion] = useState("Bachiller en Ciencias Naturales");
   const [inasistencias, setInasistencias] = useState("0");
@@ -86,7 +86,7 @@ export function FormularioAnio({
             tutor: "",
             anio,
             division: division.trim(),
-            turno,
+            turno: "",
             periodo: periodoNumero,
             ciclo: "",
             orientacion: orientacion.trim(),
@@ -135,15 +135,7 @@ export function FormularioAnio({
         </label>
         <label>
           División
-          <input value={division} onChange={(evento) => setDivision(evento.target.value)} placeholder="3ª M" />
-        </label>
-        <label>
-          Turno
-          <select value={turno} onChange={(evento) => setTurno(evento.target.value)}>
-            <option>Mañana</option>
-            <option>Tarde</option>
-            <option>Noche</option>
-          </select>
+          <input value={division} onChange={(evento) => setDivision(evento.target.value)} placeholder="3ª" />
         </label>
         <label>
           Período lectivo
@@ -202,9 +194,11 @@ export function FormularioAnio({
           type="button"
           onClick={() => setMaterias([...materias, { nombre: "", nota: "" }])}
         >
+          <Icono nombre="mas" />
           Agregar materia
         </button>
         <button className="boton" type="submit" disabled={ocupado}>
+          <Icono nombre="guardar" />
           {ocupado ? "Guardando…" : "Guardar este año"}
         </button>
       </div>
