@@ -1,0 +1,58 @@
+export const MATERIAS_POR_ANIO: Record<number, string[]> = {
+  1: [
+    "Lengua y Literatura",
+    "Formación Ética y Ciudadana",
+    "Matemática",
+    "Historia",
+    "Geografía",
+    "Biología",
+    "Física",
+    "Educación Tecnológica",
+    "Educación Artística",
+    "Educación Física",
+    "Lengua Extranjera",
+  ],
+  2: [
+    "Lengua y Literatura",
+    "Formación Ética y Ciudadana",
+    "Matemática",
+    "Historia",
+    "Geografía",
+    "Biología",
+    "Química",
+    "Educación Tecnológica",
+    "Educación Artística",
+    "Educación Física",
+    "Lengua Extranjera",
+  ],
+  3: [
+    "Lengua y Literatura",
+    "Matemática",
+    "Historia",
+    "Geografía",
+    "Biología",
+    "Arte",
+    "Educación Física",
+    "Lengua Extranjera",
+    "Física",
+    "Química",
+    "Ciencias de la Tierra",
+  ],
+  4: [
+    "Lengua y Literatura",
+    "Matemática",
+    "Historia",
+    "Geografía",
+    "Física",
+    "Educación Física",
+    "Lengua Extranjera",
+    "Filosofía",
+    "Biología",
+    "Química",
+    "Ecología",
+  ],
+};
+
+export function materiasIniciales(anio: number): string[] {
+  return MATERIAS_POR_ANIO[anio] ?? ["Lengua y Literatura", "Matemática"];
+}
