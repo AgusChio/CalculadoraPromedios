@@ -64,7 +64,7 @@ export function Cuenta() {
   }
 
   async function borrarTodo() {
-    const escrito = window.prompt("Esto borra todos los alumnos. Escribí BORRAR para confirmar.");
+    const escrito = window.prompt("Esto borra los alumnos de esta cuenta. Escribí BORRAR para confirmar.");
     if (escrito !== "BORRAR") return;
     setOcupado(true);
     try {
@@ -153,10 +153,10 @@ export function Cuenta() {
       </form>
       <section className="tarjeta">
         <h2><Icono nombre="basura" /> Vaciar alumnos</h2>
-        <p className="nota">Borra las fichas y los boletines. No borra el usuario de acceso.</p>
+        <p className="nota">Borra las fichas y los boletines de esta cuenta. No borra el usuario de acceso ni lo cargado en otra cuenta.</p>
         <button className="boton-peligro" type="button" disabled={ocupado} onClick={() => void borrarTodo()}>
           <Icono nombre="basura" />
-          Borrar todos los alumnos
+          Borrar los alumnos de esta cuenta
         </button>
       </section>
     </>

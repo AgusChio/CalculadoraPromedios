@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { Icono } from "../components/Icono.tsx";
 import {
-  avisoDePromocion,
   compararMerito,
   etiquetaPromocion,
   fmtCurso,
@@ -23,8 +22,6 @@ export function Alumnos({ irAlumno }: { irAlumno: (id: string) => void }) {
   }, [alumnos]);
 
   if (alumnos === undefined) return <p className="nota">Cargando alumnos…</p>;
-
-  const aviso = avisoDePromocion(alumnos, promocion === "todas" ? "todas" : Number(promocion));
 
   const busqueda = texto.trim().toLocaleLowerCase("es");
   const lista = alumnos
@@ -89,7 +86,6 @@ export function Alumnos({ irAlumno }: { irAlumno: (id: string) => void }) {
           </label>
         </div>
       </header>
-      {aviso ? <p className="aviso-cohorte">{aviso}</p> : null}
       {lista.length === 0 ? (
         <section className="tarjeta">
           <h2>No hay alumnos para mostrar</h2>

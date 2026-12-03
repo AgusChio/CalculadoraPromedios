@@ -1,18 +1,21 @@
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { Icono } from "../components/Icono.tsx";
 import type { BoletinLeido, ResultadoPagina } from "../lib/boletin.ts";
 import { leerPdf } from "../lib/pdf.ts";
-import { fmtNota } from "../lib/promedio.ts";
+import { etiquetaAnio, fmtNota } from "../lib/promedio.ts";
 import { mensajeError, tandas } from "../lib/texto.ts";
 import { FormularioAnio } from "./FormularioAnio.tsx";
 
 export function Importar() {
   const importar = useMutation(api.grades.importar);
+  const borrarCurso = useMutation(api.grades.borrarCurso);
+  const alumnos = useQuery(api.grades.listar);
   const [paginas, setPaginas] = useState<ResultadoPagina[]>([]);
   const [progreso, setProgreso] = useState("");
   const [resultado, setResultado] = useState("");
+  const [avisoCurso, setAvisoCurso] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [encima, setEncima] = useState(false);
@@ -75,6 +78,28 @@ export function Importar() {
     }
   }
 
+  async function borrarAnio(anio: number) {
+    const cantidad = alumnos?.filter((alumno) => alumno.aniosCargados.includes(anio)).length ?? 0;
+    if (cantidad === 0) return;
+    const confirma = window.confirm(
+      `¿Borrar ${etiquetaAnio(anio)} de los ${cantidad} alumnos de esta cuenta?`,
+    );
+    if (!confirma) return;
+    setOcupado(true);
+    setError(null);
+    setAvisoCurso("");
+    try {
+      const respuesta = await borrarCurso({ anio });
+      setAvisoCurso(
+        `Se borró ${etiquetaAnio(anio)}: ${respuesta.boletines} boletines. ${respuesta.alumnosBorrados} alumnos no tenían otros años y se eliminaron.`,
+      );
+    } catch (causa) {
+      setError(mensajeError(causa));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   const validos = paginas.filter((pagina): pagina is { ok: true; boletin: BoletinLeido } => pagina.ok);
   const fallos = paginas.filter((pagina) => !pagina.ok);
 
@@ -85,7 +110,7 @@ export function Importar() {
           <h1>Cargar boletines</h1>
           <p className="nota">
             Subí el PDF del boletín digital de Salta, el que trae un alumno por página.
-            Si volvés a subir el mismo año y período, se actualiza. El DNI junta los años del mismo alumno.
+            Si volvés a subir el mismo año y período, se actualiza. El DNI junta los años del mismo alumno en esta cuenta.
           </p>
         </div>
       </header>
@@ -123,6 +148,31 @@ export function Importar() {
       {progreso && <p className="nota">{progreso}</p>}
       {error && <p className="alerta">{error}</p>}
       {resultado && <p className="tarjeta">{resultado}</p>}
+      {avisoCurso && <p className="tarjeta">{avisoCurso}</p>}
+      <section className="tarjeta">
+        <h2><Icono nombre="basura" /> Borrar un curso completo</h2>
+        <p className="nota">
+          Borra ese año de todos los alumnos de esta cuenta. Los otros años del mismo alumno quedan.
+        </p>
+        <div className="acciones">
+          {[1, 2, 3, 4, 5, 6].map((anio) => {
+            const cantidad = alumnos?.filter((alumno) => alumno.aniosCargados.includes(anio)).length ?? 0;
+            return (
+              <button
+                className="boton-peligro"
+                type="button"
+                key={anio}
+                disabled={ocupado || cantidad === 0}
+                onClick={() => void borrarAnio(anio)}
+              >
+                <Icono nombre="basura" />
+                Borrar {etiquetaAnio(anio)}
+                {cantidad > 0 ? ` (${cantidad})` : ""}
+              </button>
+            );
+          })}
+        </div>
+      </section>
       {paginas.length > 0 && (
         <section className="tarjeta">
           <div className="resumen-import">

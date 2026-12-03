@@ -109,15 +109,6 @@ input:focus, select:focus { border-color: var(--green-2); box-shadow: 0 0 0 4px 
   padding: 10px 12px;
 }
 .nota { color: var(--muted); line-height: 1.5; }
-.aviso-cohorte {
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--gold-soft);
-  color: var(--ink);
-  line-height: 1.5;
-}
 
 .shell {
   min-height: 100vh;
@@ -251,6 +242,7 @@ tbody tr:hover { background: #fff6ea; }
 .linea-bandera { display: flex; gap: 8px; align-items: center; }
 .linea-bandera input { flex: 1; }
 .icono-boton { padding: 8px 12px; min-width: 42px; }
+.turno-bloque { display: grid; gap: 56px; }
 .banderas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .bandera {
   background: var(--card);

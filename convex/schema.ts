@@ -74,8 +74,11 @@ export default defineSchema({
     inasistenciasTotal: v.number(),
     aniosCargados: v.array(v.number()),
     completo: v.boolean(),
+    ownerId: v.optional(v.id("users")),
   })
     .index("by_dni", ["dni"])
+    .index("by_owner", ["ownerId"])
+    .index("by_owner_dni", ["ownerId", "dni"])
     .index("by_promocion", ["promocion"]),
   trayectorias: defineTable({
     studentId: v.id("students"),
@@ -93,7 +96,10 @@ export default defineSchema({
     materiasConNota: v.number(),
     materias: v.array(materiaValidator),
     fuente: v.string(),
+    ownerId: v.optional(v.id("users")),
   })
     .index("by_student", ["studentId"])
-    .index("by_dni_anio_periodo", ["dni", "anio", "periodo"]),
+    .index("by_dni_anio_periodo", ["dni", "anio", "periodo"])
+    .index("by_owner_anio", ["ownerId", "anio"])
+    .index("by_owner_dni_anio_periodo", ["ownerId", "dni", "anio", "periodo"]),
 });

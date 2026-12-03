@@ -4,7 +4,6 @@ import { api } from "../../convex/_generated/api";
 import { Icono } from "../components/Icono.tsx";
 import {
   BANDERAS_COLEGIO,
-  avisoDePromocion,
   compararMerito,
   etiquetaAnio,
   etiquetaPromocion,
@@ -38,7 +37,6 @@ export function Ranking({ irAlumno }: { irAlumno: (id: string) => void }) {
   const elegida = promocion ?? promociones[0] ?? "todas";
   const deLaPromo = alumnos.filter((alumno) => elegida === "todas" || alumno.promocion === elegida);
   const usadas = (escuela?.banderas ?? BANDERAS_COLEGIO).map((nombre) => nombre.trim()).filter(Boolean);
-  const aviso = avisoDePromocion(alumnos, elegida);
   const ordenados = deLaPromo.slice().sort((a, b) => {
     if (a.aniosCargados.length !== b.aniosCargados.length) {
       return b.aniosCargados.length - a.aniosCargados.length;
@@ -79,8 +77,6 @@ export function Ranking({ irAlumno }: { irAlumno: (id: string) => void }) {
           </button>
         </div>
       </header>
-
-      {aviso ? <p className="aviso-cohorte">{aviso}</p> : null}
 
       <details className="formula">
         <summary>Cómo se calcula</summary>

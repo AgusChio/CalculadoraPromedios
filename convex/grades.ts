@@ -122,8 +122,11 @@ function ficha(alumno: Doc<"students">) {
 export const listar = query({
   args: {},
   handler: async (ctx) => {
-    await requireUser(ctx);
-    const alumnos = await ctx.db.query("students").take(5000);
+    const user = await requireUser(ctx);
+    const alumnos = await ctx.db
+      .query("students")
+      .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
+      .take(5000);
     return alumnos.map(ficha);
   },
 });
@@ -131,9 +134,9 @@ export const listar = query({
 export const obtener = query({
   args: { id: v.id("students") },
   handler: async (ctx, args) => {
-    await requireUser(ctx);
+    const user = await requireUser(ctx);
     const alumno = await ctx.db.get(args.id);
-    if (!alumno) return null;
+    if (!alumno || alumno.ownerId !== user._id) return null;
     const trayectorias = await ctx.db
       .query("trayectorias")
       .withIndex("by_student", (q) => q.eq("studentId", args.id))
@@ -164,7 +167,7 @@ export const obtener = query({
 export const importar = mutation({
   args: { boletines: v.array(boletinValidator) },
   handler: async (ctx, args) => {
-    await requireUser(ctx);
+    const user = await requireUser(ctx);
     if (args.boletines.length > 40) {
       throw new Error("Subí los boletines de a 40 páginas.");
     }
@@ -192,7 +195,7 @@ export const importar = mutation({
       };
       let alumno = await ctx.db
         .query("students")
-        .withIndex("by_dni", (q) => q.eq("dni", dni))
+        .withIndex("by_owner_dni", (q) => q.eq("ownerId", user._id).eq("dni", dni))
         .unique();
       if (!alumno) {
         const id = await ctx.db.insert("students", {
@@ -202,6 +205,7 @@ export const importar = mutation({
           telefono: boletin.telefono.trim(),
           domicilio: boletin.domicilio.trim(),
           tutor: boletin.tutor.trim(),
+          ownerId: user._id,
           ...cerrarResumen([base]),
         });
         alumno = await ctx.db.get(id);
@@ -210,6 +214,7 @@ export const importar = mutation({
 
       const trayectoria = {
         studentId: alumno._id,
+        ownerId: user._id,
         dni,
         anio: boletin.anio,
         division: base.division,
@@ -227,8 +232,12 @@ export const importar = mutation({
       };
       const existente = await ctx.db
         .query("trayectorias")
-        .withIndex("by_dni_anio_periodo", (q) =>
-          q.eq("dni", dni).eq("anio", boletin.anio).eq("periodo", boletin.periodo),
+        .withIndex("by_owner_dni_anio_periodo", (q) =>
+          q
+            .eq("ownerId", user._id)
+            .eq("dni", dni)
+            .eq("anio", boletin.anio)
+            .eq("periodo", boletin.periodo),
         )
         .unique();
       if (existente) {
@@ -262,9 +271,9 @@ export const guardarTrayectoria = mutation({
     turno: v.string(),
   },
   handler: async (ctx, args) => {
-    await requireUser(ctx);
+    const user = await requireUser(ctx);
     const fila = await ctx.db.get(args.id);
-    if (!fila) throw new Error("Ese año ya no está cargado.");
+    if (!fila || fila.ownerId !== user._id) throw new Error("Ese año ya no está cargado.");
     const calculo = promedioAnual(args.materias as Materia[]);
     await ctx.db.patch(args.id, {
       materias: args.materias,
@@ -289,19 +298,19 @@ export const actualizarAlumno = mutation({
     tutor: v.string(),
   },
   handler: async (ctx, args) => {
-    await requireUser(ctx);
+    const user = await requireUser(ctx);
     const alumno = await ctx.db.get(args.id);
-    if (!alumno) throw new Error("El alumno no existe.");
+    if (!alumno || alumno.ownerId !== user._id) throw new Error("El alumno no existe.");
     const dni = args.dni.replace(/\D/g, "");
     const nombre = args.nombre.trim();
     if (!nombre) throw new Error("El nombre no puede quedar vacío.");
     if (dni.length < 6) throw new Error("El DNI no es válido.");
     const otro = await ctx.db
       .query("students")
-      .withIndex("by_dni", (q) => q.eq("dni", dni))
+      .withIndex("by_owner_dni", (q) => q.eq("ownerId", user._id).eq("dni", dni))
       .unique();
     if (otro && otro._id !== alumno._id) {
-      throw new Error("Ya hay otro alumno con ese DNI.");
+      throw new Error("Ya hay otro alumno con ese DNI en tu cuenta.");
     }
     await ctx.db.patch(alumno._id, {
       nombre,
@@ -324,9 +333,9 @@ export const actualizarAlumno = mutation({
 export const borrarTrayectoria = mutation({
   args: { id: v.id("trayectorias") },
   handler: async (ctx, args) => {
-    await requireUser(ctx);
+    const user = await requireUser(ctx);
     const fila = await ctx.db.get(args.id);
-    if (!fila) return { quedaElAlumno: false };
+    if (!fila || fila.ownerId !== user._id) return { quedaElAlumno: false };
     await ctx.db.delete(fila._id);
     const quedaElAlumno = await recalcular(ctx, fila.studentId);
     return { quedaElAlumno };
@@ -336,22 +345,49 @@ export const borrarTrayectoria = mutation({
 export const borrarAlumno = mutation({
   args: { id: v.id("students") },
   handler: async (ctx, args) => {
-    await requireUser(ctx);
+    const user = await requireUser(ctx);
+    const alumno = await ctx.db.get(args.id);
+    if (!alumno || alumno.ownerId !== user._id) return;
     const filas = await ctx.db
       .query("trayectorias")
       .withIndex("by_student", (q) => q.eq("studentId", args.id))
       .take(40);
     for (const fila of filas) await ctx.db.delete(fila._id);
-    const alumno = await ctx.db.get(args.id);
-    if (alumno) await ctx.db.delete(alumno._id);
+    await ctx.db.delete(alumno._id);
+  },
+});
+
+export const borrarCurso = mutation({
+  args: { anio: v.number() },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    if (args.anio < 1 || args.anio > 7) throw new Error("El curso no es válido.");
+    const filas = await ctx.db
+      .query("trayectorias")
+      .withIndex("by_owner_anio", (q) => q.eq("ownerId", user._id).eq("anio", args.anio))
+      .take(2000);
+    const alumnos = new Set<Id<"students">>();
+    for (const fila of filas) {
+      alumnos.add(fila.studentId);
+      await ctx.db.delete(fila._id);
+    }
+    let alumnosBorrados = 0;
+    for (const id of alumnos) {
+      const queda = await recalcular(ctx, id);
+      if (!queda) alumnosBorrados += 1;
+    }
+    return { boletines: filas.length, alumnosBorrados };
   },
 });
 
 export const vaciar = mutation({
   args: { confirmacion: v.literal("BORRAR") },
   handler: async (ctx) => {
-    await requireUser(ctx);
-    const alumnos = await ctx.db.query("students").take(60);
+    const user = await requireUser(ctx);
+    const alumnos = await ctx.db
+      .query("students")
+      .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
+      .take(40);
     for (const alumno of alumnos) {
       const filas = await ctx.db
         .query("trayectorias")
@@ -360,7 +396,10 @@ export const vaciar = mutation({
       for (const fila of filas) await ctx.db.delete(fila._id);
       await ctx.db.delete(alumno._id);
     }
-    const quedan = await ctx.db.query("students").take(1);
+    const quedan = await ctx.db
+      .query("students")
+      .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
+      .take(1);
     return { borrados: alumnos.length, quedan: quedan.length > 0 };
   },
 });

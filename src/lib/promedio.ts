@@ -182,26 +182,6 @@ export function etiquetaPromocion(
   return detalle ? `Promoción ${promocion} · ${detalle}` : `Promoción ${promocion}`;
 }
 
-export function avisoDePromocion(
-  alumnos: { promocion: number; aniosCargados: number[] }[],
-  elegida: number | "todas",
-): string | null {
-  if (elegida === "todas") return null;
-  const aqui = aniosEnPromocion(alumnos, elegida);
-  if (aqui.length === 0) return null;
-  const deCuarto = alumnos.filter((alumno) => alumno.aniosCargados.includes(4));
-  const promosCuarto = [...new Set(deCuarto.map((alumno) => alumno.promocion))].sort((a, b) => a - b);
-  if (!aqui.includes(4) && deCuarto.length > 0) {
-    const donde = promosCuarto.map((anio) => String(anio)).join(" y ");
-    return `Los ${deCuarto.length} boletines de 4° corresponden a la promoción ${donde}. En la promoción ${elegida} están cargados ${aqui.map(etiquetaAnio).join(", ")}, y el listado marca «falta 4°». El nombre y el DNI de cada boletín de 4° pertenecen a esa otra camada.`;
-  }
-  const anteriores = [1, 2, 3].filter((anio) => !aqui.includes(anio));
-  if (aqui.includes(4) && anteriores.length > 0) {
-    return `La promoción ${elegida} tiene cargado ${aqui.map(etiquetaAnio).join(", ")}. Los boletines de ${anteriores.map(etiquetaAnio).join(", ")} de estos alumnos no están entre los PDF.`;
-  }
-  return null;
-}
-
 export function divisionVisible(division: string): string {
   return division.replace(/\s+[MT]$/i, "").trim();
 }
